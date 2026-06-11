@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FABBOX — Office Container Landing Page Optimisation Checklist</title>
+<style>
+  /* ── Reset ───────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ── Page setup ──────────────────────────── */
+  @page {
+    size: A4;
+    margin: 14mm 14mm 14mm 14mm;
+  }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 9.5pt;
+    line-height: 1.5;
+    color: #1a1a1a;
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* ── Colours ─────────────────────────────── */
+  :root {
+    --amber:   #e8a020;
+    --amber-lt:#fff8ec;
+    --red:     #dc2626;
+    --red-lt:  #fef2f2;
+    --orange:  #ea580c;
+    --orange-lt:#fff7ed;
+    --green:   #16a34a;
+    --green-lt:#f0fdf4;
+    --blue:    #1d4ed8;
+    --blue-lt: #eff6ff;
+    --grey:    #6b7280;
+    --grey-lt: #f9fafb;
+    --border:  #e5e7eb;
+    --dark:    #111827;
+  }
+
+  /* ── Cover ───────────────────────────────── */
+  .cover {
+    background: #0a0a0a;
+    color: #fff;
+    padding: 28pt 28pt 24pt;
+    border-radius: 6pt;
+    margin-bottom: 14pt;
+    page-break-inside: avoid;
+  }
+  .cover-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 18pt;
+  }
+  .logo {
+    font-size: 18pt;
+    font-weight: 900;
+    letter-spacing: -0.5pt;
+  }
+  .logo span { color: #e8a020; }
+  .doc-meta {
+    text-align: right;
+    font-size: 8pt;
+    color: #6b7280;
+    line-height: 1.8;
+  }
+  .cover h1 {
+    font-size: 17pt;
+    font-weight: 800;
+    letter-spacing: -0.5pt;
+    margin-bottom: 6pt;
+    line-height: 1.2;
+  }
+  .cover h1 span { color: #e8a020; }
+  .cover-url {
+    font-size: 8pt;
+    color: #9ca3af;
+    font-family: monospace;
+    margin-bottom: 16pt;
+  }
+  .cover-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6pt;
+  }
+  .pill {
+    font-size: 7.5pt;
+    font-weight: 700;
+    padding: 3pt 8pt;
+    border-radius: 20pt;
+    border: 1pt solid;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .pill-amber { background: rgba(232,160,32,0.15); color: #e8a020; border-color: rgba(232,160,32,0.3); }
+  .pill-grey  { background: rgba(255,255,255,0.07); color: #9ca3af; border-color: rgba(255,255,255,0.12); }
+
+  /* ── Summary table ───────────────────────── */
+  .summary-box {
+    background: var(--grey-lt);
+    border: 1pt solid var(--border);
+    border-radius: 6pt;
+    padding: 12pt 14pt;
+    margin-bottom: 14pt;
+    page-break-inside: avoid;
+  }
+  .summary-box h2 {
+    font-size: 9pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--grey);
+    margin-bottom: 8pt;
+  }
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5pt;
+  }
+  .summary-table th {
+    background: #f3f4f6;
+    padding: 5pt 8pt;
+    text-align: left;
+    font-weight: 700;
+    font-size: 7.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--grey);
+    border-bottom: 1pt solid var(--border);
+  }
+  .summary-table td {
+    padding: 5pt 8pt;
+    border-bottom: 1pt solid #f0f0f0;
+    vertical-align: top;
+  }
+  .summary-table tr:last-child td { border-bottom: none; }
+  .priority-dot {
+    display: inline-block;
+    width: 7pt;
+    height: 7pt;
+    border-radius: 50%;
+    margin-right: 4pt;
+    vertical-align: middle;
+  }
+  .dot-critical { background: var(--red); }
+  .dot-high     { background: var(--orange); }
+  .dot-medium   { background: var(--amber); }
+  .dot-low      { background: var(--blue); }
+
+  /* ── Section heading ─────────────────────── */
+  .section-heading {
+    display: flex;
+    align-items: center;
+    gap: 8pt;
+    margin-bottom: 8pt;
+    padding-bottom: 6pt;
+    border-bottom: 2pt solid;
+    page-break-after: avoid;
+  }
+  .section-heading.critical { border-color: var(--red); }
+  .section-heading.high     { border-color: var(--orange); }
+  .section-heading.medium   { border-color: var(--amber); }
+  .section-heading.low      { border-color: var(--blue); }
+
+  .sh-badge {
+    font-size: 7pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    padding: 2pt 7pt;
+    border-radius: 20pt;
+  }
+  .sh-badge.critical { background: var(--red);    color: #fff; }
+  .sh-badge.high     { background: var(--orange); color: #fff; }
+  .sh-badge.medium   { background: var(--amber);  color: #fff; }
+  .sh-badge.low      { background: var(--blue);   color: #fff; }
+
+  .sh-title {
+    font-size: 11pt;
+    font-weight: 800;
+    color: var(--dark);
+    letter-spacing: -0.3pt;
+  }
+  .sh-count {
+    margin-left: auto;
+    font-size: 8pt;
+    color: var(--grey);
+    font-weight: 600;
+  }
+
+  /* ── Check item ──────────────────────────── */
+  .check-item {
+    display: flex;
+    gap: 9pt;
+    margin-bottom: 8pt;
+    page-break-inside: avoid;
+  }
+  .check-box {
+    flex-shrink: 0;
+    width: 11pt;
+    height: 11pt;
+    border: 1.5pt solid #d1d5db;
+    border-radius: 2pt;
+    margin-top: 1pt;
+  }
+  .check-body { flex: 1; }
+  .check-title {
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 2pt;
+  }
+  .check-sub {
+    font-size: 8.5pt;
+    color: #4b5563;
+    line-height: 1.55;
+  }
+  .check-sub strong { color: var(--dark); font-weight: 700; }
+
+  /* code / URL style */
+  code {
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+    background: #f3f4f6;
+    padding: 1pt 4pt;
+    border-radius: 3pt;
+    color: #374151;
+  }
+
+  /* before/after blocks */
+  .ba-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6pt;
+    margin-top: 4pt;
+  }
+  .ba-block {
+    padding: 5pt 8pt;
+    border-radius: 4pt;
+    font-size: 8pt;
+    line-height: 1.5;
+  }
+  .ba-block.before {
+    background: var(--red-lt);
+    border-left: 3pt solid var(--red);
+  }
+  .ba-block.after {
+    background: var(--green-lt);
+    border-left: 3pt solid var(--green);
+  }
+  .ba-label {
+    font-size: 7pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 2pt;
+  }
+  .ba-block.before .ba-label { color: var(--red); }
+  .ba-block.after  .ba-label { color: var(--green); }
+
+  /* keyword tag */
+  .kw-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4pt;
+    margin-top: 4pt;
+  }
+  .kw-tag {
+    font-size: 7.5pt;
+    font-weight: 600;
+    padding: 2pt 6pt;
+    border-radius: 3pt;
+    background: var(--blue-lt);
+    color: var(--blue);
+    border: 1pt solid #bfdbfe;
+    font-family: monospace;
+  }
+  .kw-tag.miss {
+    background: var(--red-lt);
+    color: var(--red);
+    border-color: #fecaca;
+  }
+
+  /* impact chip */
+  .impact {
+    display: inline-block;
+    font-size: 7pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 1.5pt 6pt;
+    border-radius: 20pt;
+    margin-left: 5pt;
+    vertical-align: middle;
+  }
+  .impact.qs   { background: #fef3c7; color: #92400e; border: 1pt solid #fde68a; }
+  .impact.conv { background: #d1fae5; color: #065f46; border: 1pt solid #6ee7b7; }
+  .impact.seo  { background: #dbeafe; color: #1e40af; border: 1pt solid #93c5fd; }
+
+  /* section gap */
+  .section-wrap { margin-bottom: 14pt; }
+
+  /* page break */
+  .page-break { page-break-before: always; }
+
+  /* footer */
+  .footer {
+    margin-top: 14pt;
+    padding-top: 8pt;
+    border-top: 1pt solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    font-size: 7.5pt;
+    color: var(--grey);
+    page-break-inside: avoid;
+  }
+
+  /* print only */
+  @media print {
+    body { font-size: 9pt; }
+    .cover { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .sh-badge, .pill, .impact, .ba-block, code, .kw-tag { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Cover ─────────────────────────────────────────────────────────────── -->
+<div class="cover">
+  <div class="cover-top">
+    <div class="logo"><span>FAB</span>BOX LLC</div>
+    <div class="doc-meta">
+      Prepared by Kodly<br>
+      June 2026<br>
+      fabbox.ae
+    </div>
+  </div>
+  <h1>Office Container <span>Landing Page</span><br>Optimisation Checklist</h1>
+  <div class="cover-url">Current page: fabbox.ae/container-office-conversions-in-uae/</div>
+  <div class="cover-pills">
+    <span class="pill pill-amber">20 Action Items</span>
+    <span class="pill pill-grey">6 Critical</span>
+    <span class="pill pill-grey">6 High Priority</span>
+    <span class="pill pill-grey">5 Medium</span>
+    <span class="pill pill-grey">3 Low</span>
+    <span class="pill pill-grey">Google Ads Campaign 08</span>
+  </div>
+</div>
+
+<!-- ── Priority Summary Table ─────────────────────────────────────────────── -->
+<div class="summary-box">
+  <h2>Priority Summary</h2>
+  <table class="summary-table">
+    <thead>
+      <tr>
+        <th style="width:28pt;">#</th>
+        <th>Fix</th>
+        <th style="width:55pt;">Impact Area</th>
+        <th style="width:55pt;">Effort</th>
+        <th style="width:28pt;">Done</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="priority-dot dot-critical"></span>1</td><td>Rewrite body copy — remove keyword-stuffed / spun text</td><td>QS + Bounce Rate</td><td>1–2 hours</td><td><div class="check-box"></div></td></tr>
+      <tr><td><span class="priority-dot dot-critical"></span>2</td><td>Add "office cabin" content section — keyword gap</td><td>QS + Coverage</td><td>30 mins</td><td><div class="check-box"></div></td></tr>
+      <tr><td><span class="priority-dot dot-critical"></span>3</td><td>Add "site office container" content section — keyword gap</td><td>QS + Coverage</td><td>30 mins</td><td><div class="check-box"></div></td></tr>
+      <tr><td><span class="priority-dot dot-critical"></span>4</td><td>Replace mixed gallery with 6 office-specific images</td><td>Relevance + Trust</td><td>2–3 hours</td><td><div class="check-box"></div></td></tr>
+      <tr><td><span class="priority-dot dot-critical"></span>5</td><td>Fix page title — remove "Conversion"</td><td>QS + CTR</td><td>5 mins</td><td><div class="check-box"></div></td></tr>
+      <tr><td><span class="priority-dot dot-critical"></span>6</td><td>Consider URL redirect to /office-containers-uae/</td><td>QS long-term</td><td>1 hour</td><td><div class="check-box"></div></td></tr>
+      <tr><td><span class="priority-dot dot-high"></span>7</td><td>Add click-to-call button above the fold</td><td>Conversions</td><td>15 mins</td><td><div class="check-box"></div></td></tr>
+      <tr><td><span class="priority-dot dot-high"></span>8</td><td>Change CTA button copy to "Get a Free Quote →"</td><td>Conversions</td><td>5 mins</td><td><div class="check-box"></div></td></tr>
+      <tr><td><span class="priority-dot dot-high"></span>9</td><td>Add Size + Rent/Buy dropdowns to contact form</td><td>Lead quality</td><td>30 mins</td><td><div class="check-box"></div></td></tr>
+      <tr><td><span class="priority-dot dot-high"></span>10</td><td>Add hidden UTM/gclid fields to form</td><td>Conversion tracking</td><td>30 mins</td><td><div class="check-box"></div></td></tr>
+      <tr><td><span class="priority-dot dot-high"></span>11</td><td>Add "from AED X,XXX" price indication near CTA</td><td>Conversions</td><td>10 mins</td><td><div class="check-box"></div></td></tr>
+      <tr><td><span class="priority-dot dot-high"></span>12</td><td>Replace "WE SHIP WORLDWIDE" trust pillar</td><td>Trust relevance</td><td>10 mins</td><td><div class="check-box"></div></td></tr>
+      <tr><td><span class="priority-dot dot-medium"></span>13</td><td>Rewrite H1 to front-load primary keyword</td><td>QS + SEO</td><td>5 mins</td><td><div class="check-box"></div></td></tr>
+      <tr><td><span class="priority-dot dot-medium"></span>14</td><td>Restructure H2s around keyword variants</td><td>SEO + QS</td><td>30 mins</td><td><div class="check-box"></div></td></tr>
+      <tr><td><span class="priority-dot dot-medium"></span>15</td><td>Add descriptive alt text to all images</td><td>SEO</td><td>20 mins</td><td><div class="check-box"></div></td></tr>
+      <tr><td><span class="priority-dot dot-medium"></span>16</td><td>Add FAQ section (5 questions)</td><td>Rich snippets + SEO</td><td>1 hour</td><td><div class="check-box"></div></td></tr>
+      <tr><td><span class="priority-dot dot-medium"></span>17</td><td>Add LocalBusiness + FAQPage schema markup</td><td>SEO</td><td>1 hour</td><td><div class="check-box"></div></td></tr>
+      <tr><td><span class="priority-dot dot-low"></span>18</td><td>Simplify navigation for PPC landing experience</td><td>Conversions</td><td>1 hour</td><td><div class="check-box"></div></td></tr>
+      <tr><td><span class="priority-dot dot-low"></span>19</td><td>Add breadcrumbs</td><td>SEO</td><td>15 mins</td><td><div class="check-box"></div></td></tr>
+      <tr><td><span class="priority-dot dot-low"></span>20</td><td>Replace slider with static 2×3 image grid</td><td>Page speed</td><td>1 hour</td><td><div class="check-box"></div></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     SECTION 1 — CRITICAL
+════════════════════════════════════════════════════════════════════════ -->
+<div class="section-wrap">
+  <div class="section-heading critical">
+    <span class="sh-badge critical">Critical</span>
+    <span class="sh-title">Fix These First — Quality Score &amp; Bounce Rate</span>
+    <span class="sh-count">6 items</span>
+  </div>
+
+  <!-- 1 -->
+  <div class="check-item">
+    <div class="check-box"></div>
+    <div class="check-body">
+      <div class="check-title">1. Rewrite body copy — remove keyword-stuffed / unreadable text
+        <span class="impact qs">Quality Score</span>
+        <span class="impact conv">Bounce Rate</span>
+      </div>
+      <div class="check-sub">
+        Google's helpful content system detects and demotes spun or machine-translated copy. The current intro paragraph fails this test.
+      </div>
+      <div class="ba-grid">
+        <div class="ba-block before">
+          <div class="ba-label">Current (remove)</div>
+          "The most excellent storage solution is offered by the leading container companies of Dubai, Abudhabi, Sharjah and so on in the form of durable <strong>containers office</strong>..."
+        </div>
+        <div class="ba-block after">
+          <div class="ba-label">Replace with</div>
+          "FABBOX supplies fitted office containers across Dubai, Abu Dhabi and Sharjah. Available to rent or buy from 8ft to 40ft — all units arrive AC-fitted, wired and ready to use on site."
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="check-item">
+    <div class="check-box"></div>
+    <div class="check-body">
+      <div class="check-title">2. Add "Office Cabin UAE" content section — keyword gap
+        <span class="impact qs">Quality Score</span>
+      </div>
+      <div class="check-sub">
+        The word <strong>"cabin"</strong> does not appear anywhere on the current page. Your ads targeting the keywords below have no matching content — Google gives these ad groups a low QS and charges more per click.
+      </div>
+      <div class="kw-list">
+        <span class="kw-tag miss">[office cabin]</span>
+        <span class="kw-tag miss">[office cabin uae]</span>
+        <span class="kw-tag miss">[office cabin dubai]</span>
+        <span class="kw-tag miss">"office cabin"</span>
+        <span class="kw-tag miss">+office +cabin</span>
+      </div>
+      <div class="check-sub" style="margin-top:5pt;">
+        Fix: Add an H2 heading <code>Office Cabin UAE</code> with 2–3 sentences explaining FABBOX supplies both steel container offices and portable office cabins. Even 60 words of matching content closes the gap.
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="check-item">
+    <div class="check-box"></div>
+    <div class="check-body">
+      <div class="check-title">3. Add "Portable Site Office" content section — keyword gap
+        <span class="impact qs">Quality Score</span>
+      </div>
+      <div class="check-sub">
+        The terms <strong>"site office"</strong> and <strong>"temporary office"</strong> do not appear in any heading or body copy. These keywords are targeted in your ads:
+      </div>
+      <div class="kw-list">
+        <span class="kw-tag miss">[portable site office]</span>
+        <span class="kw-tag miss">[portable site office uae]</span>
+        <span class="kw-tag miss">[temporary site office]</span>
+        <span class="kw-tag miss">[site office container]</span>
+        <span class="kw-tag miss">"portable site office"</span>
+        <span class="kw-tag miss">"site office container"</span>
+      </div>
+      <div class="check-sub" style="margin-top:5pt;">
+        Fix: Add an H2 heading <code>Portable Site Office Containers — UAE</code> targeting contractors who need a fast, temporary site office. Mention short-term rental, fast delivery and Civil Defence approval.
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="check-item">
+    <div class="check-box"></div>
+    <div class="check-body">
+      <div class="check-title">4. Replace mixed gallery with 6 office-specific images
+        <span class="impact conv">Conversions</span>
+      </div>
+      <div class="check-sub">
+        The current slider contains 10–15 mixed images — including storage containers, offshore units and broken placeholder images. A visitor searching <code>[office container dubai]</code> sees irrelevant images and loses trust immediately.
+      </div>
+      <div class="check-sub" style="margin-top:4pt;">
+        <strong>6 images required (office containers only):</strong><br>
+        1. Exterior front view — door open, branded &nbsp;|&nbsp;
+        2. Exterior side — AC unit, windows &nbsp;|&nbsp;
+        3. Interior empty — walls, floor, electrics &nbsp;|&nbsp;
+        4. Interior in use — desks, staff &nbsp;|&nbsp;
+        5. On-site installation — UAE project &nbsp;|&nbsp;
+        6. Detail — AC / switchboard close-up
+      </div>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <div class="check-item">
+    <div class="check-box"></div>
+    <div class="check-body">
+      <div class="check-title">5. Fix page title — remove "Conversion"
+        <span class="impact qs">Quality Score</span>
+        <span class="impact conv">CTR</span>
+      </div>
+      <div class="check-sub">
+        "Conversion" in the title signals a fabrication/modification service to both Google and the searcher. Your keywords are buy/rent intent, not build intent.
+      </div>
+      <div class="ba-grid">
+        <div class="ba-block before">
+          <div class="ba-label">Current</div>
+          Container Office UAE | Shipping Container Office Conversion
+        </div>
+        <div class="ba-block after">
+          <div class="ba-label">Fix to</div>
+          Office Containers UAE — Rent or Buy | FABBOX LLC
+          <br><span style="color:#6b7280;font-size:7.5pt;">(52 chars — fits Google SERP)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 -->
+  <div class="check-item">
+    <div class="check-box"></div>
+    <div class="check-body">
+      <div class="check-title">6. Consider URL redirect to /office-containers-uae/
+        <span class="impact qs">Quality Score</span>
+        <span class="impact seo">SEO</span>
+      </div>
+      <div class="check-sub">
+        The current URL <code>/container-office-conversions-in-uae/</code> contains "conversions" — a mismatch against your buy/rent keywords. Google reads the URL as a relevance signal for Quality Score. A keyword-matched URL can lift QS by 1–2 points.
+      </div>
+      <div class="ba-grid">
+        <div class="ba-block before">
+          <div class="ba-label">Current URL</div>
+          fabbox.ae/container-office-<strong>conversions</strong>-in-uae/
+        </div>
+        <div class="ba-block after">
+          <div class="ba-label">Recommended</div>
+          fabbox.ae/<strong>office-containers-uae</strong>/<br>
+          <span style="font-size:7.5pt;color:#6b7280;">301 redirect old URL → new</span>
+        </div>
+      </div>
+      <div class="check-sub" style="margin-top:4pt;">
+        Note: If a URL change is not possible short-term, fixes 1–5 will still significantly improve QS. Do URL last.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- page break before HIGH section -->
+<div class="page-break"></div>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     SECTION 2 — HIGH
+════════════════════════════════════════════════════════════════════════ -->
+<div class="section-wrap">
+  <div class="section-heading high">
+    <span class="sh-badge high">High Priority</span>
+    <span class="sh-title">Conversion Rate Fixes</span>
+    <span class="sh-count">6 items</span>
+  </div>
+
+  <!-- 7 -->
+  <div class="check-item">
+    <div class="check-box"></div>
+    <div class="check-body">
+      <div class="check-title">7. Add click-to-call button above the fold
+        <span class="impact conv">Conversions</span>
+      </div>
+      <div class="check-sub">
+        The phone number <code>+971 50 425 2764</code> is buried at the bottom of the page in the contact form. Most mobile visitors (majority of UAE traffic) never scroll that far.
+      </div>
+      <div class="check-sub" style="margin-top:4pt;">
+        Fix: Add a sticky header bar or a button directly below the H1: <strong>"Call Now: +971 50 425 2764"</strong> — linked with <code>tel:</code> for one-tap calling on mobile.
+      </div>
+    </div>
+  </div>
+
+  <!-- 8 -->
+  <div class="check-item">
+    <div class="check-box"></div>
+    <div class="check-body">
+      <div class="check-title">8. Change CTA button copy
+        <span class="impact conv">Conversions</span>
+      </div>
+      <div class="ba-grid">
+        <div class="ba-block before">
+          <div class="ba-label">Current</div>
+          "SEND FABBOX A MESSAGE" — passive, low urgency
+        </div>
+        <div class="ba-block after">
+          <div class="ba-label">Fix to</div>
+          "Get a Free Quote →" or "Request a Callback" — action-oriented, lower friction
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9 -->
+  <div class="check-item">
+    <div class="check-box"></div>
+    <div class="check-body">
+      <div class="check-title">9. Add qualifying dropdowns to contact form
+        <span class="impact conv">Lead quality</span>
+      </div>
+      <div class="check-sub">
+        Current form fields: Name, Email, Phone, Message — no context. Every lead needs a follow-up call just to understand what the visitor wants. Two dropdowns fix this:
+      </div>
+      <div class="check-sub" style="margin-top:4pt;">
+        <strong>Add field 1 — Size needed:</strong> 8ft / 10ft / 20ft / 40ft / Not sure<br>
+        <strong>Add field 2 — Rent or Buy?</strong> Rent / Buy / Not sure yet
+      </div>
+    </div>
+  </div>
+
+  <!-- 10 -->
+  <div class="check-item">
+    <div class="check-box"></div>
+    <div class="check-body">
+      <div class="check-title">10. Add hidden UTM and gclid fields to the contact form
+        <span class="impact conv">Conversion tracking</span>
+      </div>
+      <div class="check-sub">
+        Without these hidden fields, you cannot see which keywords or campaigns generated each lead. This is critical for Campaign 08 optimisation.
+      </div>
+      <div class="check-sub" style="margin-top:4pt;">
+        Add these hidden inputs to the form HTML:<br>
+        <code>&lt;input type="hidden" name="utm_source"&gt;</code><br>
+        <code>&lt;input type="hidden" name="utm_campaign"&gt;</code><br>
+        <code>&lt;input type="hidden" name="utm_term"&gt;</code><br>
+        <code>&lt;input type="hidden" name="gclid"&gt;</code><br>
+        Then populate via JavaScript from <code>URLSearchParams</code> on page load.
+      </div>
+    </div>
+  </div>
+
+  <!-- 11 -->
+  <div class="check-item">
+    <div class="check-box"></div>
+    <div class="check-body">
+      <div class="check-title">11. Add a price indication near the CTA
+        <span class="impact conv">Conversions</span>
+      </div>
+      <div class="check-sub">
+        Visitors searching "buy office container" want to know they can afford it before calling. No price signal = high bounce from cost-conscious buyers. Even a range converts better than nothing.
+      </div>
+      <div class="check-sub" style="margin-top:4pt;">
+        Example text to add near the form: <em>"Office containers available from AED 1,500/month (rent) or from AED 12,000 (buy). Call for an exact quote based on size and spec."</em>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12 -->
+  <div class="check-item">
+    <div class="check-box"></div>
+    <div class="check-body">
+      <div class="check-title">12. Replace "WE SHIP WORLDWIDE" trust pillar
+        <span class="impact conv">Trust relevance</span>
+      </div>
+      <div class="check-sub">
+        A UAE buyer searching for a local office container does not care about worldwide shipping. This pillar wastes a valuable trust slot.
+      </div>
+      <div class="ba-grid">
+        <div class="ba-block before">
+          <div class="ba-label">Current 4 pillars</div>
+          15+ Years Experience · 200+ Containers · We Ship Worldwide · 100% Sustainable
+        </div>
+        <div class="ba-block after">
+          <div class="ba-label">Recommended</div>
+          15+ Years UAE · 200+ Offices Delivered · Civil Defence Approved · Rent or Buy Options
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     SECTION 3 — MEDIUM
+════════════════════════════════════════════════════════════════════════ -->
+<div class="section-wrap">
+  <div class="section-heading medium">
+    <span class="sh-badge medium">Medium</span>
+    <span class="sh-title">SEO &amp; Quality Score Improvements</span>
+    <span class="sh-count">5 items</span>
+  </div>
+
+  <!-- 13 -->
+  <div class="check-item">
+    <div class="check-box"></div>
+    <div class="check-body">
+      <div class="check-title">13. Tighten the H1 to front-load the primary keyword
+        <span class="impact qs">Quality Score</span>
+        <span class="impact seo">SEO</span>
+      </div>
+      <div class="ba-grid">
+        <div class="ba-block before">
+          <div class="ba-label">Current H1</div>
+          "Portable Container Office for Rent &amp; Sale in UAE"
+        </div>
+        <div class="ba-block after">
+          <div class="ba-label">Recommended</div>
+          "Office Containers UAE — Rent or Buy" <em>or</em> "Container Office UAE | Rent &amp; Buy"
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 14 -->
+  <div class="check-item">
+    <div class="check-box"></div>
+    <div class="check-body">
+      <div class="check-title">14. Restructure H2 headings around keyword variants
+        <span class="impact seo">SEO</span>
+        <span class="impact qs">Quality Score</span>
+      </div>
+      <div class="check-sub">Current H2s are generic topic titles. Replace with keyword-aligned headings:</div>
+      <div class="check-sub" style="margin-top:4pt;">
+        <strong>Recommended H2 structure:</strong><br>
+        1. <code>Office Container UAE — Available Sizes</code><br>
+        2. <code>Office Cabin UAE</code> ← closes keyword gap from item #2<br>
+        3. <code>Portable Site Office Containers</code> ← closes keyword gap from item #3<br>
+        4. <code>Rent vs Buy — Office Container Pricing UAE</code><br>
+        5. <code>Why Choose FABBOX for Your Site Office?</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- 15 -->
+  <div class="check-item">
+    <div class="check-box"></div>
+    <div class="check-body">
+      <div class="check-title">15. Add descriptive alt text to all images
+        <span class="impact seo">SEO</span>
+      </div>
+      <div class="check-sub">
+        Currently all images have no alt text or use broken placeholder filenames. This loses Google Image search traffic and hurts on-page SEO signals.
+      </div>
+      <div class="check-sub" style="margin-top:4pt;">
+        Rotate these alt texts across your 6 gallery images:<br>
+        <code>office container UAE</code> &nbsp;·&nbsp;
+        <code>container office Dubai</code> &nbsp;·&nbsp;
+        <code>portable site office UAE</code> &nbsp;·&nbsp;
+        <code>office container interior fitted</code> &nbsp;·&nbsp;
+        <code>office cabin UAE FABBOX</code> &nbsp;·&nbsp;
+        <code>site office container Abu Dhabi</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- 16 -->
+  <div class="check-item">
+    <div class="check-box"></div>
+    <div class="check-body">
+      <div class="check-title">16. Add FAQ section (5 questions)
+        <span class="impact seo">Rich snippets</span>
+      </div>
+      <div class="check-sub">
+        FAQs with FAQPage schema can appear as rich snippets in Google search results — free extra visibility. Use these questions which match common search intent:
+      </div>
+      <div class="check-sub" style="margin-top:4pt;">
+        1. <em>How much does an office container cost in UAE?</em><br>
+        2. <em>What sizes of office container are available?</em><br>
+        3. <em>Can I rent an office container short-term in UAE?</em><br>
+        4. <em>Are FABBOX office containers Civil Defence approved?</em><br>
+        5. <em>How quickly can you deliver an office container to my site?</em>
+      </div>
+    </div>
+  </div>
+
+  <!-- 17 -->
+  <div class="check-item">
+    <div class="check-box"></div>
+    <div class="check-body">
+      <div class="check-title">17. Add LocalBusiness + FAQPage schema markup
+        <span class="impact seo">SEO</span>
+      </div>
+      <div class="check-sub">
+        No structured data exists on the page. Add two schema types:<br>
+        <strong>LocalBusiness</strong> — name, address, phone, areaServed (UAE), openingHours<br>
+        <strong>FAQPage</strong> — wraps the FAQ section above for rich snippet eligibility
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     SECTION 4 — LOW
+════════════════════════════════════════════════════════════════════════ -->
+<div class="section-wrap">
+  <div class="section-heading low">
+    <span class="sh-badge low">Low Priority</span>
+    <span class="sh-title">Polish &amp; Technical</span>
+    <span class="sh-count">3 items</span>
+  </div>
+
+  <!-- 18 -->
+  <div class="check-item">
+    <div class="check-box"></div>
+    <div class="check-body">
+      <div class="check-title">18. Simplify navigation for PPC landing experience
+        <span class="impact conv">Conversions</span>
+      </div>
+      <div class="check-sub">
+        The full site navigation (20+ menu items including Careers, Blogs, Gallery etc.) is visible on the page. Paid traffic visitors can easily click away before converting. Consider a stripped header for PPC traffic — logo + phone number only — keeping the full nav only for organic visitors.
+      </div>
+    </div>
+  </div>
+
+  <!-- 19 -->
+  <div class="check-item">
+    <div class="check-box"></div>
+    <div class="check-body">
+      <div class="check-title">19. Add breadcrumb navigation
+        <span class="impact seo">SEO</span>
+      </div>
+      <div class="check-sub">
+        Breadcrumbs help Google understand the page's position in the site hierarchy and can appear in search results.
+        Add: <code>Home &gt; Services &gt; Office Containers</code> with BreadcrumbList schema.
+      </div>
+    </div>
+  </div>
+
+  <!-- 20 -->
+  <div class="check-item">
+    <div class="check-box"></div>
+    <div class="check-body">
+      <div class="check-title">20. Replace image slider with a static 2×3 grid
+        <span class="impact conv">Page Speed</span>
+      </div>
+      <div class="check-sub">
+        The current 10-image carousel loads all images at once (including broken/placeholder ones) and adds JavaScript weight. A static 6-image grid loads faster, works better on mobile, and shows all images at once without requiring interaction.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Footer ─────────────────────────────────────────────────────────────── -->
+<div class="footer">
+  <div><strong>FABBOX LLC</strong> · Landing Page Optimisation Checklist · fabbox.ae</div>
+  <div>Prepared by Kodly · June 2026 · Campaign 08 — Office Container SKAG</div>
+</div>
+
+</body>
+</html>
