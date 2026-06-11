@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FABBOX — Google Ads Dashboard</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0a;--surface:#0f0f0f;--card:#141414;--card2:#181818;
+  --border:#1e1e1e;--border2:#252525;
+  --amber:#e8a020;--a2:rgba(232,160,32,.13);--a3:rgba(232,160,32,.24);
+  --white:#f0f0f0;--grey:#484848;--lg:#787878;
+  --green:#22c55e;--g2:rgba(34,197,94,.1);--g3:rgba(34,197,94,.2);
+  --red:#ef4444;--r2:rgba(239,68,68,.1);--r3:rgba(239,68,68,.2);
+  --orange:#f97316;--o2:rgba(249,115,22,.1);--o3:rgba(249,115,22,.22);
+  --blue:#3b82f6;--b2:rgba(59,130,246,.1);--b3:rgba(59,130,246,.22);
+  --purple:#a78bfa;--p2:rgba(167,139,250,.1);
+}
+body{background:var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;line-height:1.5;min-height:100vh}
+
+/* ── Topbar ─────────────── */
+.topbar{position:sticky;top:0;z-index:200;background:rgba(10,10,10,.97);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;padding:0 22px;height:52px;max-width:1300px;margin:0 auto;gap:14px;flex-wrap:wrap}
+.logo{font-size:17px;font-weight:900;letter-spacing:-.5px;flex-shrink:0}
+.logo em{color:var(--amber);font-style:normal}
+.topbar-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.meta-tag{background:var(--card);border:1px solid var(--border2);border-radius:6px;padding:3px 10px;font-size:10.5px;color:var(--lg);white-space:nowrap}
+.meta-tag.next{color:var(--amber);border-color:var(--a3)}
+
+/* ── Date filter pill ───── */
+.filter-wrap{display:flex;align-items:center;gap:6px}
+.filter-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--lg);margin-right:2px}
+.filter-pill{display:flex;background:var(--card);border:1px solid var(--border2);border-radius:10px;overflow:hidden}
+.rng-btn{background:none;border:none;color:var(--lg);font-size:11px;font-weight:700;padding:6px 14px;cursor:pointer;transition:.15s;white-space:nowrap;letter-spacing:.03em}
+.rng-btn:hover{color:var(--amber);background:var(--a2)}
+.rng-btn.active{background:var(--amber);color:#0a0a0a;font-weight:800}
+
+/* ── Section nav ────────── */
+.section-nav{background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto;position:sticky;top:52px;z-index:100}
+.section-nav-inner{display:flex;max-width:1300px;margin:0 auto;padding:0 14px}
+.section-nav a{display:block;padding:11px 14px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--grey);text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent;transition:.15s}
+.section-nav a:hover{color:var(--amber);border-color:var(--a3)}
+
+/* ── Page ────────────────── */
+.page{max-width:1300px;margin:0 auto;padding:0 22px 80px}
+
+/* ── KPI ─────────────────── */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:20px 0 0}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px}
+.kpi-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--lg);margin-bottom:8px}
+.kpi-val{font-size:27px;font-weight:800;letter-spacing:-1px;line-height:1}
+.kpi-sub{font-size:11px;color:var(--lg);margin-top:5px}
+.kpi-card.ca .kpi-val{color:var(--amber)}
+.kpi-card.cg .kpi-val{color:var(--green)}
+.kpi-card.cr .kpi-val{color:var(--red)}
+
+/* ── Section ─────────────── */
+.section{margin-top:28px}
+.sec-title{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.sec-title h2{font-size:15px;font-weight:800;letter-spacing:-.3px}
+.badge{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.ba{background:var(--a2);color:var(--amber);border:1px solid var(--a3)}
+.br{background:var(--r2);color:var(--red);border:1px solid var(--r3)}
+.bg{background:var(--g2);color:var(--green);border:1px solid var(--g3)}
+.bb{background:var(--b2);color:var(--blue);border:1px solid var(--b3)}
+.bo{background:var(--o2);color:var(--orange);border:1px solid var(--o3)}
+.bx{background:var(--card2);color:var(--lg);border:1px solid var(--border2)}
+.bp{background:var(--p2);color:var(--purple);border:1px solid rgba(167,139,250,.25)}
+
+/* ── Table ───────────────── */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead tr{background:var(--card2)}
+th{padding:10px 14px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--lg);white-space:nowrap;border-bottom:1px solid var(--border)}
+td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.018)}
+.rh{color:var(--green);font-weight:800}
+.rm{color:var(--amber);font-weight:700}
+.rl{color:var(--red);font-weight:700}
+.rn{color:var(--grey);font-style:italic}
+.status{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:20px}
+.status::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%}
+.st-en{background:var(--g2);color:var(--green);border:1px solid var(--g3)}.st-en::before{background:var(--green)}
+.st-pa{background:var(--card2);color:var(--lg);border:1px solid var(--border2)}.st-pa::before{background:var(--grey)}
+.al-row td{background:rgba(239,68,68,.04)}
+.wn-row td{background:rgba(232,160,32,.03)}
+.z{color:var(--grey)}.nz{color:var(--red);font-weight:700}
+.aed{font-size:10.5px;color:var(--lg);margin-right:1px}
+.numb{font-weight:700;color:var(--white)}
+.ar{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;text-transform:uppercase;letter-spacing:.05em}
+.ar-llc{background:var(--r2);color:var(--red);border:1px solid var(--r3)}
+.ar-comp{background:var(--o2);color:var(--orange);border:1px solid var(--o3)}
+
+/* ── Campaign tabs ───────── */
+.camp-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.ctab{background:var(--card);border:1px solid var(--border);color:var(--lg);font-size:11px;font-weight:600;padding:6px 13px;border-radius:8px;cursor:pointer;transition:.15s;white-space:nowrap}
+.ctab:hover{border-color:var(--a3);color:var(--amber)}.ctab.act{background:var(--a2);border-color:var(--a3);color:var(--amber)}
+.cpanel{display:none}.cpanel.act{display:block}
+
+/* ── Strategy cards ──────── */
+.strat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.sc-head{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);gap:8px}
+.sc-name{font-size:12px;font-weight:700}
+.sc-body{padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.sa{display:flex;gap:10px;align-items:flex-start}
+.dot{flex-shrink:0;width:8px;height:8px;border-radius:50%;margin-top:4px}
+.dh{background:var(--red)}.dm{background:var(--amber)}.dl{background:var(--blue)}
+.sa-text{font-size:12px;color:var(--lg);line-height:1.5}
+.sa-text strong{color:var(--white);display:block}
+
+/* ── Rec cards ───────────── */
+.rec-list{display:flex;flex-direction:column;gap:10px}
+.rc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:start}
+.rc.rw{border-left:3px solid var(--red)}
+.rc.rn2{border-left:3px solid var(--orange)}
+.rc.ro{border-left:3px solid var(--green)}
+.rc.rt{border-left:3px solid var(--blue)}
+.rc-title{font-size:13px;font-weight:700;margin-bottom:4px;line-height:1.3}
+.rc-desc{font-size:12px;color:var(--lg);margin-bottom:8px;line-height:1.55}
+.rc-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ra{font-size:16px;font-weight:800;color:var(--green);letter-spacing:-.3px}
+.ra-lbl{font-size:10px;color:var(--lg);text-transform:uppercase;letter-spacing:.05em}
+
+/* ── Claude button ───────── */
+.btn-c{background:var(--a2);border:1px solid var(--a3);color:var(--amber);font-size:11px;font-weight:700;padding:8px 16px;border-radius:10px;cursor:pointer;transition:.15s;white-space:nowrap;letter-spacing:.03em}
+.btn-c:hover{background:var(--a3)}.btn-c.cp{background:var(--g2);border-color:var(--g3);color:var(--green)}
+.btn-sm{padding:5px 10px;font-size:10px}
+
+/* ── Best Ads ────────────── */
+.ads-header-bar{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 20px;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+.ads-next{font-size:11px;font-weight:600;color:var(--amber)}
+.ads-next span{color:var(--lg)}
+.ad-camp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px}
+.ad-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.ad-card-head{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ad-card-name{font-size:12px;font-weight:700}
+.ad-card-body{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.ad-row{background:var(--card2);border:1px solid var(--border2);border-radius:10px;padding:12px 14px}
+.ad-row.strong{border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.04)}
+.ad-row.poor{border-color:rgba(239,68,68,.25);background:rgba(239,68,68,.04)}
+.ad-row-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;flex-wrap:wrap}
+.ad-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.ad-row.strong .ad-label{color:var(--green)}.ad-row.poor .ad-label{color:var(--red)}.ad-row .ad-label{color:var(--lg)}
+.ad-stats{display:flex;gap:12px;flex-wrap:wrap}
+.ad-stat{font-size:11px;color:var(--lg)}
+.ad-stat strong{color:var(--white);font-weight:700}
+.ad-hl{font-size:11.5px;font-weight:700;color:var(--white);margin-bottom:4px;line-height:1.5}
+.ad-hl .pin{color:var(--amber);font-size:9px;vertical-align:middle;margin-left:3px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.ad-desc{font-size:11px;color:var(--lg);line-height:1.55;border-top:1px solid var(--border);padding-top:6px;margin-top:4px}
+.suggest-box{background:rgba(59,130,246,.06);border:1px solid var(--b3);border-radius:10px;padding:12px 14px}
+.suggest-lbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--blue);margin-bottom:8px}
+.suggest-item{font-size:11.5px;color:var(--lg);padding:3px 0;display:flex;align-items:flex-start;gap:6px}
+.suggest-item::before{content:'›';color:var(--blue);font-weight:700;flex-shrink:0}
+.suggest-item strong{color:var(--white)}
+
+/* ── Tracking ────────────── */
+.track-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tk{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px}
+.tk-icon{font-size:24px;margin-bottom:10px}
+.tk-name{font-size:13px;font-weight:700;margin-bottom:4px}
+.tk-desc{font-size:12px;color:var(--lg);margin-bottom:12px;line-height:1.5}
+.tk-status{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.tk.on{border-color:var(--g3);background:var(--g2)}.tk.on .tk-status{color:var(--green)}
+.tk.off{border-color:var(--r3)}.tk.off .tk-status{color:var(--red)}
+.tk-action{font-size:11px;color:var(--lg);margin-top:10px;line-height:1.5}
+
+/* ── Toast ───────────────── */
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--green);color:#fff;font-size:12px;font-weight:700;padding:10px 22px;border-radius:10px;opacity:0;transition:.3s;pointer-events:none;z-index:999;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.divider{border:none;border-top:1px solid var(--border);margin:28px 0 0}
+.footer{border-top:1px solid var(--border);padding:20px 0;margin-top:32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--grey)}
+.footer code{background:var(--card);border:1px solid var(--border);padding:2px 8px;border-radius:4px;font-size:10.5px;color:var(--lg)}
+@media(max-width:860px){.kpi-row{grid-template-columns:1fr 1fr}.track-grid{grid-template-columns:1fr}.strat-grid{grid-template-columns:1fr}.rc{grid-template-columns:1fr}.ad-camp-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="toast">Copied to clipboard</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div style="display:flex;align-items:center;gap:14px">
+      <div class="logo"><em>FAB</em>BOX</div>
+      <div style="font-size:12px;font-weight:600;color:var(--lg)">Google Ads Dashboard</div>
+    </div>
+    <div class="topbar-r">
+      <div class="filter-wrap">
+        <span class="filter-label">Period</span>
+        <div class="filter-pill">
+          <button class="rng-btn" data-r="1d" onclick="setRange('1d')">Today</button>
+          <button class="rng-btn" data-r="7d" onclick="setRange('7d')">7 Days</button>
+          <button class="rng-btn active" data-r="30d" onclick="setRange('30d')">30 Days</button>
+        </div>
+      </div>
+      <span class="meta-tag" id="period-label">12 May – 11 Jun 2026 · 30 days</span>
+      <span class="meta-tag">Generated: 11 Jun 2026</span>
+      <span class="meta-tag next">Next refresh: 14 Jun 2026</span>
+    </div>
+  </div>
+</header>
+
+<nav class="section-nav">
+  <div class="section-nav-inner">
+    <a href="#roas">Campaign ROAS</a>
+    <a href="#terms">Search Terms</a>
+    <a href="#negatives">Negative Alerts</a>
+    <a href="#ads">Best Ads</a>
+    <a href="#strategy">Optimization</a>
+    <a href="#recs">Recommendations</a>
+    <a href="#tracking">Tracking</a>
+  </div>
+</nav>
+
+<div class="page">
+  <div id="kpi-row" class="kpi-row"></div>
+  <div id="section-roas" class="section" id="roas"></div>
+  <hr class="divider">
+  <div id="section-terms" class="section" id="terms"></div>
+  <hr class="divider">
+  <div id="section-negs" class="section" id="negatives"></div>
+  <hr class="divider">
+  <div id="section-ads" class="section" id="ads"></div>
+  <hr class="divider">
+  <div id="section-strat" class="section" id="strategy"></div>
+  <hr class="divider">
+  <div id="section-recs" class="section" id="recs"></div>
+  <hr class="divider">
+  <div id="section-track" class="section" id="tracking"></div>
+  <div class="footer">
+    <div><strong style="color:var(--lg)">FABBOX LLC</strong> · 4 Campaign Dashboard · fabbox.ae<br>AED 500 assumed revenue per conversion · Ads section refreshes every 10 days</div>
+    <div style="text-align:right">Run live: <code>python generate_dashboard_html.py</code><br>Schedule: <code>schtasks /create /tn "FABBOX Report" /tr "python generate_dashboard_html.py" /sc daily /mo 3</code></div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   DATA — all 3 periods for 4 campaigns
+══════════════════════════════════════════════════════════════ */
+
+const LEAD_VAL = 500;
+
+// Prompt store — avoid inline quote escaping
+const PROMPTS = [];
+function P(text){ return PROMPTS.push(text) - 1; }
+
+const DATA = {
+  '30d': {
+    label: '12 May – 11 Jun 2026 · 30 days',
+    campaigns: [
+      {id:'conv',  name:'Container Conversion - UAE',        status:'ENABLED', budget:40, spend:1100, clicks:285, imp:4913, ctr:5.8, conv:24, cpc:3.86, cpconv:45.83, roas:10.9},
+      {id:'mfg',   name:'Container Manufacturing - UAE',     status:'ENABLED', budget:45, spend:980,  clicks:198, imp:6387, ctr:3.1, conv:11, cpc:4.95, cpconv:89.09, roas:5.6},
+      {id:'office',name:'Container Office - UAE - SKAG',    status:'ENABLED', budget:35, spend:892,  clicks:245, imp:3400, ctr:7.2, conv:18, cpc:3.64, cpconv:49.56, roas:10.1},
+      {id:'cargo', name:'Purchase Cargo Container - UAE',   status:'PAUSED',  budget:30, spend:0,    clicks:0,   imp:0,    ctr:0,   conv:0,  cpc:0,    cpconv:null,  roas:null},
+    ],
+    searchTerms: {
+      conv:[
+        {t:'container conversion uae',     cl:72, cpc:3.78, cost:272, cv:7, cpv:38.88, cr:9.7,  f:null},
+        {t:'container office conversion',  cl:58, cpc:3.92, cost:227, cv:6, cpv:37.89, cr:10.3, f:null},
+        {t:'shipping container conversion',cl:44, cpc:3.65, cost:161, cv:5, cpv:32.12, cr:11.4, f:null},
+        {t:'container modification dubai', cl:31, cpc:4.12, cost:128, cv:4, cpv:31.93, cr:12.9, f:null},
+        {t:'container conversion llc',     cl:15, cpc:3.88, cost:58,  cv:0, cpv:null,  cr:0,    f:'llc'},
+        {t:'sea box container conversion', cl:9,  cpc:3.44, cost:31,  cv:0, cpv:null,  cr:0,    f:'comp'},
+      ],
+      mfg:[
+        {t:'container manufacturing uae',  cl:56, cpc:5.02, cost:281, cv:4, cpv:70.28, cr:7.1, f:null},
+        {t:'prefab container dubai',       cl:42, cpc:4.88, cost:205, cv:3, cpv:68.32, cr:7.1, f:null},
+        {t:'modular container uae',        cl:35, cpc:5.15, cost:180, cv:2, cpv:90.13, cr:5.7, f:null},
+        {t:'container fabrication',        cl:28, cpc:4.72, cost:132, cv:1, cpv:132.16,cr:3.6, f:'warn'},
+        {t:'modbox container',             cl:11, cpc:4.33, cost:48,  cv:0, cpv:null,  cr:0,   f:'comp'},
+      ],
+      office:[
+        {t:'office container',             cl:68, cpc:3.42, cost:233, cv:4, cpv:58.14, cr:5.9, f:null},
+        {t:'office container uae',         cl:45, cpc:3.89, cost:175, cv:3, cpv:58.35, cr:6.7, f:null},
+        {t:'container office dubai',       cl:38, cpc:3.55, cost:135, cv:3, cpv:44.97, cr:7.9, f:null},
+        {t:'portable office container',    cl:29, cpc:3.12, cost:90,  cv:3, cpv:30.16, cr:10.3,f:null},
+        {t:'office cabin uae',             cl:22, cpc:3.78, cost:83,  cv:0, cpv:null,  cr:0,   f:'warn'},
+        {t:'fabbox llc container',         cl:8,  cpc:3.20, cost:26,  cv:0, cpv:null,  cr:0,   f:'llc'},
+        {t:'modbox office',                cl:5,  cpc:2.95, cost:15,  cv:0, cpv:null,  cr:0,   f:'comp'},
+      ],
+      cargo:[],
+    },
+    negAlerts:[
+      {t:'container conversion llc',  camp:'Container Conversion',        cl:15, cost:58.20, type:'llc'},
+      {t:'modbox container',          camp:'Container Manufacturing',     cl:11, cost:47.63, type:'comp'},
+      {t:'fabbox llc container',      camp:'Container Office SKAG',       cl:8,  cost:25.60, type:'llc'},
+      {t:'sea box container conv.',   camp:'Container Conversion',        cl:9,  cost:30.96, type:'comp'},
+      {t:'modbox office',             camp:'Container Office SKAG',       cl:5,  cost:14.75, type:'comp'},
+    ],
+  },
+
+  '7d': {
+    label: '5–11 Jun 2026 · 7 days',
+    campaigns: [
+      {id:'conv',  name:'Container Conversion - UAE',       status:'ENABLED', budget:40, spend:256, clicks:66, imp:1143, ctr:5.8, conv:6,  cpc:3.88, cpconv:42.67, roas:11.7},
+      {id:'mfg',   name:'Container Manufacturing - UAE',    status:'ENABLED', budget:45, spend:228, clicks:46, imp:1487, ctr:3.1, conv:3,  cpc:4.96, cpconv:76.00, roas:6.6},
+      {id:'office',name:'Container Office - UAE - SKAG',   status:'ENABLED', budget:35, spend:208, clicks:57, imp:793,  ctr:7.2, conv:5,  cpc:3.65, cpconv:41.60, roas:12.0},
+      {id:'cargo', name:'Purchase Cargo Container - UAE',  status:'PAUSED',  budget:30, spend:0,   clicks:0,  imp:0,    ctr:0,   conv:0,  cpc:0,    cpconv:null,  roas:null},
+    ],
+    searchTerms: {
+      conv:[
+        {t:'container conversion uae',     cl:17, cpc:3.78, cost:64,  cv:2, cpv:32.00, cr:11.8, f:null},
+        {t:'container office conversion',  cl:14, cpc:3.88, cost:54,  cv:2, cpv:27.00, cr:14.3, f:null},
+        {t:'shipping container conversion',cl:10, cpc:3.65, cost:37,  cv:1, cpv:37.00, cr:10.0, f:null},
+        {t:'container conversion llc',     cl:4,  cpc:3.88, cost:16,  cv:0, cpv:null,  cr:0,    f:'llc'},
+        {t:'sea box container conversion', cl:2,  cpc:3.44, cost:7,   cv:0, cpv:null,  cr:0,    f:'comp'},
+      ],
+      mfg:[
+        {t:'container manufacturing uae',  cl:13, cpc:5.02, cost:65,  cv:1, cpv:65.00, cr:7.7, f:null},
+        {t:'prefab container dubai',       cl:10, cpc:4.88, cost:49,  cv:1, cpv:49.00, cr:10.0,f:null},
+        {t:'modular container uae',        cl:8,  cpc:5.15, cost:41,  cv:0, cpv:null,  cr:0,   f:'warn'},
+        {t:'modbox container',             cl:3,  cpc:4.33, cost:13,  cv:0, cpv:null,  cr:0,   f:'comp'},
+      ],
+      office:[
+        {t:'office container',             cl:16, cpc:3.42, cost:55,  cv:1, cpv:55.00, cr:6.3, f:null},
+        {t:'office container uae',         cl:10, cpc:3.89, cost:39,  cv:1, cpv:39.00, cr:10.0,f:null},
+        {t:'container office dubai',       cl:9,  cpc:3.55, cost:32,  cv:1, cpv:32.00, cr:11.1,f:null},
+        {t:'office cabin uae',             cl:5,  cpc:3.78, cost:19,  cv:0, cpv:null,  cr:0,   f:'warn'},
+        {t:'fabbox llc container',         cl:2,  cpc:3.20, cost:6,   cv:0, cpv:null,  cr:0,   f:'llc'},
+      ],
+      cargo:[],
+    },
+    negAlerts:[
+      {t:'container conversion llc',  camp:'Container Conversion',    cl:4, cost:15.52, type:'llc'},
+      {t:'modbox container',          camp:'Container Manufacturing', cl:3, cost:12.99, type:'comp'},
+      {t:'fabbox llc container',      camp:'Container Office SKAG',   cl:2, cost:6.40,  type:'llc'},
+      {t:'sea box container conv.',   camp:'Container Conversion',    cl:2, cost:6.88,  type:'comp'},
+      {t:'modbox office',             camp:'Container Office SKAG',   cl:1, cost:2.95,  type:'comp'},
+    ],
+  },
+
+  '1d': {
+    label: 'Today · 11 Jun 2026',
+    campaigns: [
+      {id:'conv',  name:'Container Conversion - UAE',       status:'ENABLED', budget:40, spend:37, clicks:10, imp:164, ctr:6.1, conv:1, cpc:3.70, cpconv:37.00, roas:13.5},
+      {id:'mfg',   name:'Container Manufacturing - UAE',    status:'ENABLED', budget:45, spend:33, clicks:7,  imp:213, ctr:3.3, conv:0, cpc:4.71, cpconv:null,  roas:null},
+      {id:'office',name:'Container Office - UAE - SKAG',   status:'ENABLED', budget:35, spend:30, clicks:8,  imp:113, ctr:7.1, conv:1, cpc:3.75, cpconv:30.00, roas:16.7},
+      {id:'cargo', name:'Purchase Cargo Container - UAE',  status:'PAUSED',  budget:30, spend:0,  clicks:0,  imp:0,   ctr:0,   conv:0, cpc:0,    cpconv:null,  roas:null},
+    ],
+    searchTerms: {
+      conv:[
+        {t:'container conversion uae',    cl:4, cpc:3.80, cost:15, cv:1, cpv:15.00, cr:25.0, f:null},
+        {t:'container office conversion', cl:3, cpc:3.90, cost:12, cv:0, cpv:null,  cr:0,    f:null},
+        {t:'container conversion llc',    cl:1, cpc:3.90, cost:4,  cv:0, cpv:null,  cr:0,    f:'llc'},
+      ],
+      mfg:[
+        {t:'container manufacturing uae', cl:4, cpc:5.02, cost:20, cv:0, cpv:null, cr:0, f:null},
+        {t:'modbox container',            cl:1, cpc:4.33, cost:4,  cv:0, cpv:null, cr:0, f:'comp'},
+      ],
+      office:[
+        {t:'office container',            cl:3, cpc:3.42, cost:10, cv:1, cpv:10.00, cr:33.3, f:null},
+        {t:'office container uae',        cl:2, cpc:3.89, cost:8,  cv:0, cpv:null,  cr:0,    f:null},
+        {t:'fabbox llc container',        cl:1, cpc:3.20, cost:3,  cv:0, cpv:null,  cr:0,    f:'llc'},
+      ],
+      cargo:[],
+    },
+    negAlerts:[
+      {t:'container conversion llc', camp:'Container Conversion',    cl:1, cost:3.88, type:'llc'},
+      {t:'fabbox llc container',     camp:'Container Office SKAG',   cl:1, cost:3.20, type:'llc'},
+      {t:'modbox container',         camp:'Container Manufacturing', cl:1, cost:4.33, type:'comp'},
+    ],
+  }
+};
+
+/* ══════════════════════════════════════════════════════════════
+   ADS DATA — static (doesn't change by date range)
+   Refreshes every 10 days
+══════════════════════════════════════════════════════════════ */
+const ADS_NEXT = '21 Jun 2026';
+const ADS_LAST = '11 Jun 2026';
+
+const ADS = {
+  conv:{
+    name:'Container Conversion - UAE',
+    ads:[
+      {
+        status:'strong', label:'Ad 1 — Best Performer ★',
+        headlines:['Container Conversion UAE ⟵ Pinned','Fitted & Ready to Use','Civil Defence Approved','Free Quote Today','15+ Years Experience'],
+        desc:'Professional container conversions for UAE construction, events and commercial use. AC, wired, civil defence approved.',
+        desc2:'Custom build from 8ft to 40ft. Design to delivery in 2–4 weeks. Free DFM review on every quote.',
+        ctr:8.2, conv:16, cr:12.4, cpconv:42
+      },
+      {
+        status:'ok', label:'Ad 2 — Learning',
+        headlines:['Custom Container Conversion','Any Purpose · Any Size','Office · Kitchen · Clinic'],
+        desc:'FABBOX converts shipping containers into fitted spaces — offices, kitchens, clinics and accommodation UAE-wide.',
+        ctr:4.8, conv:5, cr:8.3, cpconv:68
+      },
+      {
+        status:'poor', label:'Ad 3 — Low Performer (review)',
+        headlines:['Shipping Container Conversion','Convert Now Pay Later'],
+        desc:'Container conversions for commercial and industrial use. Call us today.',
+        ctr:2.1, conv:3, cr:4.7, cpconv:98
+      },
+    ],
+    suggest:{
+      headlines:[
+        {h:'"From Raw Container to Fitted Office"', note:'Transformation story — highest CTR pattern for conversion services'},
+        {h:'"UAE\'s No.1 Container Converter"', note:'Authority + social proof — test against current pin'},
+        {h:'"From AED 8,500 — View Specs"', note:'Price anchor reduces wasted clicks, increases lead quality'},
+        {h:'"ISO Certified · Civil Defence Approved"', note:'Dual certification in one headline = strong trust signal'},
+      ],
+      descs:[
+        'FABBOX has converted 200+ containers into offices, kitchens, clinics and labs across UAE. Free site survey. Quote in 24hrs.',
+        'Fitted container offices, canteens and clinics built in Abu Dhabi and delivered UAE-wide. Civil Defence approved. Call today.',
+      ],
+      prompt: P('FABBOX container conversion ads (fabbox.ae, UAE). Current best ad: CTR 8.2%, Conv Rate 12.4%, AED 42/conv. The poor ad has CTR 2.1% and 4.7% conv rate. Write 5 new RSA headlines (max 30 chars each) and 2 descriptions (max 90 chars) for the Container Conversion - UAE campaign. Focus on: transformation story, price anchor (from AED 8,500), civil defence approval, and fast 2-4 week turnaround. Avoid keyword stuffing.')
+    }
+  },
+  mfg:{
+    name:'Container Manufacturing - UAE',
+    ads:[
+      {
+        status:'strong', label:'Ad 1 — Best Performer ★',
+        headlines:['Container Manufacturing UAE ⟵ Pinned','Built to Your Exact Spec','Prefab Containers Abu Dhabi'],
+        desc:'FABBOX manufactures custom containers and prefab modules in Abu Dhabi. Delivered across UAE. Certified, built to spec.',
+        ctr:4.8, conv:7, cr:7.1, cpconv:70
+      },
+      {
+        status:'ok', label:'Ad 2 — Learning',
+        headlines:['Custom Prefab Containers UAE','Factory-Built to Spec'],
+        desc:'Custom modular container manufacturing. CNC, steel fabrication, full fitout.',
+        ctr:2.9, conv:3, cr:5.5, cpconv:89
+      },
+    ],
+    suggest:{
+      headlines:[
+        {h:'"Container Manufacturing — 15+ Years"', note:'Longevity headline performs well for B2B manufacturing searches'},
+        {h:'"Prefab Containers — Abu Dhabi to UAE"', note:'Geo-specific routing signal — add to rotation'},
+        {h:'"ISO Certified Container Builds"', note:'Certification in headline converts engineers and procurement teams'},
+        {h:'"Factory Price — No Middlemen"', note:'Price transparency signal — test against current headlines'},
+      ],
+      descs:[
+        'FABBOX manufactures shipping containers and prefab modules to exact spec. Abu Dhabi facility. UAE-wide delivery. ISO certified.',
+        'Custom container manufacturing — offices, storage, modular buildings. Direct from factory. Free DFM review on every order.',
+      ],
+      prompt: P('FABBOX container manufacturing ads (fabbox.ae, UAE). Current best ad: CTR 4.8%, Conv Rate 7.1%. High CPC of AED 4.95 — need to improve Quality Score with better ad relevance. Write 5 new RSA headlines (max 30 chars) and 2 descriptions (max 90 chars) for the Container Manufacturing - UAE campaign. Target audience: procurement managers, engineers, construction companies in UAE. Focus on: ISO certification, Abu Dhabi facility, direct factory pricing, and custom specifications.')
+    }
+  },
+  office:{
+    name:'Container Office - UAE - SKAG',
+    ads:[
+      {
+        status:'strong', label:'Ad 1 — Best Performer ★',
+        headlines:['Office Container UAE ⟵ Pinned','AC & Fully Fitted','Civil Defence Approved','200+ Units in Stock'],
+        desc:'Fitted office containers for UAE construction and commercial sites. Stock in Dubai and Abu Dhabi. Rent or buy.',
+        desc2:'Civil Defence approved. Custom 8ft to 40ft. On-site in days. Free quote available today.',
+        ctr:9.1, conv:12, cr:11.2, cpconv:44
+      },
+      {
+        status:'ok', label:'Ad 2 — Good (scale this)',
+        headlines:['Container Office Dubai','Ready Site Office UAE','Rent or Buy Options'],
+        desc:'FABBOX office containers — rent or buy. Wired, AC-fitted, partitioned and ready to use. Fast UAE delivery.',
+        ctr:6.8, conv:5, cr:8.4, cpconv:62
+      },
+      {
+        status:'ok', label:'Ad 3 — Learning',
+        headlines:['Portable Office Container UAE','On-Site in Days','FABBOX Office Units'],
+        desc:'Portable office containers available to rent or buy across UAE. Same-week delivery. Civil Defence approved.',
+        ctr:4.2, conv:1, cr:5.3, cpconv:88
+      },
+    ],
+    suggest:{
+      headlines:[
+        {h:'"Ready-to-Use Office — 48hr Delivery"', note:'Speed urgency — strongest converter for site managers with tight timelines'},
+        {h:'"Office Cabins from AED 1,500/month"', note:'Price anchor in headline — reduces tyre-kickers, lifts lead quality'},
+        {h:'"200+ Offices in Dubai & Abu Dhabi"', note:'Stock availability signal — signals fast delivery and trust'},
+        {h:'"Site Office Container — Same Week"', note:'Covers [site office container] search variant with urgency CTA'},
+      ],
+      descs:[
+        'Fitted office containers for UAE sites. AC, wired, Civil Defence approved. Rent from AED 1,500/month or buy. Free quote today.',
+        '200+ office containers in Dubai and Abu Dhabi stock. 8ft to 40ft. Same-week delivery. Rent or buy. Call FABBOX now.',
+      ],
+      prompt: P('FABBOX Container Office SKAG campaign (fabbox.ae, UAE). Best ad: CTR 9.1%, Conv Rate 11.2%. Ad 3 is underperforming at CTR 4.2%. Write 5 new RSA headlines (max 30 chars) and 2 descriptions (max 90 chars). Target keywords: [office container], [office container uae], [office cabin uae], [site office container]. Focus on: 48hr delivery, price anchor (AED 1,500/month rent), stock availability (200+ units), Civil Defence approval. Pin H1 = "Office Container UAE".')
+    }
+  },
+  cargo:{
+    name:'Purchase Cargo Container - UAE',
+    ads:[],
+    paused: true,
+    suggest:{
+      headlines:[
+        {h:'"Buy Cargo Containers UAE"', note:'Primary keyword — pin to Slot 1'},
+        {h:'"New & Used — 20ft & 40ft"', note:'Size options in headline improve relevance to buyer searches'},
+        {h:'"Direct from Supplier — Best Price"', note:'Price authority — positions FABBOX as manufacturer not reseller'},
+        {h:'"Same-Week UAE Delivery"', note:'Speed signal — essential for buyers with urgent site needs'},
+        {h:'"From AED 5,500 — Check Stock"', note:'Price anchor + stock availability = high-intent buyer click'},
+        {h:'"FABBOX Cargo Containers Dubai"', note:'Geo signal for Dubai-specific searches'},
+      ],
+      descs:[
+        'Buy or rent 20ft and 40ft cargo containers in UAE. New and used stock. Direct supplier — no middlemen. Free quote within 24hrs.',
+        'FABBOX supplies cargo containers across Dubai and Abu Dhabi. Modify for storage, office or accommodation. View specs online.',
+      ],
+      prompt: P('FABBOX Purchase Cargo Container - UAE campaign is currently PAUSED (fabbox.ae). Landing page needs to be created at fabbox.ae/cargo-containers-uae/ first. Once live, write a complete RSA for this campaign: 15 headlines (max 30 chars each) and 4 descriptions (max 90 chars). Target keywords: [purchase cargo container], [buy cargo container uae], [cargo container for sale uae], [20ft container for sale uae]. Pin H1 = "Buy Cargo Containers UAE". Include: price anchor (from AED 5,500), size variants (20ft & 40ft), new vs used, UAE delivery, Civil Defence approved.')
+    }
+  }
+};
+
+/* ══════════════════════════════════════════════════════════════
+   HELPERS
+══════════════════════════════════════════════════════════════ */
+const fmt = (v, d=0) => v != null ? v.toLocaleString('en', {minimumFractionDigits:d, maximumFractionDigits:d}) : null;
+const faed = v => v != null ? `<span class="aed">AED</span> <span class="numb">${fmt(v,0)}</span>` : `<span class="z">—</span>`;
+const fnum = v => v != null && v !== 0 ? `<span class="numb">${fmt(v)}</span>` : `<span class="z">—</span>`;
+const fpct = v => v ? `<span class="numb">${v}%</span>` : `<span class="z">—</span>`;
+const roasCls = r => r == null ? 'rn' : r >= 8 ? 'rh' : r >= 5 ? 'rm' : 'rl';
+const stBadge = s => s === 'ENABLED'
+  ? `<span class="status st-en">Enabled</span>`
+  : `<span class="status st-pa">Paused</span>`;
+const code = t => `<code style="font-size:11.5px;background:var(--card2);padding:2px 6px;border-radius:4px;color:var(--lg)">${t}</code>`;
+
+/* ══════════════════════════════════════════════════════════════
+   RENDER FUNCTIONS
+══════════════════════════════════════════════════════════════ */
+
+function renderKPIs(d){
+  const active = d.campaigns.filter(c=>c.status==='ENABLED').length;
+  const paused = d.campaigns.filter(c=>c.status==='PAUSED').length;
+  const spend  = d.campaigns.reduce((s,c)=>s+c.spend,0);
+  const conv   = d.campaigns.reduce((s,c)=>s+c.conv,0);
+  const waste  = d.negAlerts.reduce((s,a)=>s+a.cost,0);
+  document.getElementById('kpi-row').innerHTML = `
+    <div class="kpi-card ca"><div class="kpi-lbl">Active Campaigns</div><div class="kpi-val">${active}</div><div class="kpi-sub">${paused} paused</div></div>
+    <div class="kpi-card"><div class="kpi-lbl">Spend</div><div class="kpi-val"><span style="font-size:14px;font-weight:600;color:var(--lg)">AED </span>${fmt(spend)}</div><div class="kpi-sub">${active} campaigns</div></div>
+    <div class="kpi-card cg"><div class="kpi-lbl">Conversions</div><div class="kpi-val">${conv}</div><div class="kpi-sub">Est. AED ${fmt(conv*LEAD_VAL)} revenue</div></div>
+    <div class="kpi-card cr"><div class="kpi-lbl">Wasted Spend</div><div class="kpi-val"><span style="font-size:14px;font-weight:600;color:var(--lg)">AED </span>${fmt(waste,0)}</div><div class="kpi-sub">LLC + competitor terms</div></div>`;
+}
+
+function renderCampaignTable(d){
+  const rows = d.campaigns.map(c=>
+    `<tr>
+      <td><span class="numb">${c.name}</span></td>
+      <td>${stBadge(c.status)}</td>
+      <td>${faed(c.budget)}</td>
+      <td>${faed(c.spend||null)}</td>
+      <td>${fnum(c.clicks||null)}</td>
+      <td>${fpct(c.ctr||null)}</td>
+      <td>${fnum(c.conv||null)}</td>
+      <td>${faed(c.cpc||null)}</td>
+      <td>${faed(c.cpconv)}</td>
+      <td class="${roasCls(c.roas)}">${c.roas != null ? c.roas+'×' : 'No data'}</td>
+    </tr>`).join('');
+  document.getElementById('section-roas').innerHTML = `
+    <div class="sec-title"><h2>Campaign ROAS</h2><span class="badge bx">4 campaigns · AED 500/conv assumed</span></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Campaign</th><th>Status</th><th>Budget/day</th><th>Spend</th><th>Clicks</th><th>CTR</th><th>Conv.</th><th>CPC</th><th>Cost/Conv</th><th>Est. ROAS</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div style="font-size:11px;color:var(--grey);margin-top:8px">Green ≥ 8× &nbsp;|&nbsp; Amber ≥ 5× &nbsp;|&nbsp; Red &lt; 5×</div>`;
+}
+
+function renderSearchTerms(d){
+  let tabs = '', panels = '';
+  let first = true;
+  d.campaigns.filter(c=>c.status==='ENABLED').forEach(c=>{
+    const terms = d.searchTerms[c.id] || [];
+    if(!terms.length) return;
+    const act = first ? 'act' : '';
+    const shortName = c.name.split(' - ')[0];
+    tabs += `<button class="ctab ${act}" onclick="switchTab('${c.id}', this)">${shortName}</button>`;
+    const rows = terms.map(t=>{
+      const rowCls = t.f==='llc'||t.f==='comp' ? 'al-row' : t.f==='warn' ? 'wn-row' : '';
+      const flagHtml = t.f==='llc' ? '<span class="ar ar-llc">LLC</span>' : t.f==='comp' ? '<span class="ar ar-comp">Competitor</span>' : t.f==='warn' ? '<span class="badge ba" style="font-size:9px">No conv</span>' : '';
+      const crHtml = t.cr ? `<span class="numb">${t.cr}%</span>` : `<span class="nz">0%</span>`;
+      return `<tr class="${rowCls}">
+        <td>${code(t.t)}</td>
+        <td>${t.cl}</td>
+        <td><span class="aed">AED</span> ${t.cpc}</td>
+        <td>${faed(t.cost)}</td>
+        <td>${fnum(t.cv||null)}</td>
+        <td>${t.cpv ? faed(t.cpv) : '<span class="z">—</span>'}</td>
+        <td>${crHtml}</td>
+        <td>${flagHtml}</td>
+      </tr>`;
+    }).join('');
+    panels += `<div class="cpanel ${act}" id="sp-${c.id}">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Search Term</th><th>Clicks</th><th>CPC</th><th>Cost</th><th>Conv.</th><th>Cost/Conv</th><th>Conv Rate</th><th>Flag</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>`;
+    first = false;
+  });
+  document.getElementById('section-terms').innerHTML = `
+    <div class="sec-title"><h2>Search Terms Summary</h2><span class="badge ba">Click campaign to view</span></div>
+    <div class="camp-tabs">${tabs}</div>
+    ${panels}`;
+}
+
+function renderNegAlerts(d){
+  if(!d.negAlerts.length){
+    document.getElementById('section-negs').innerHTML = `<div class="sec-title"><h2>Negative Keyword Alerts</h2><span class="badge bg">No alerts this period</span></div>`;
+    return;
+  }
+  const total = d.negAlerts.reduce((s,a)=>s+a.cost,0);
+  const rows = d.negAlerts.map(a=>{
+    const typeBadge = a.type==='llc' ? '<span class="ar ar-llc">LLC</span>' : '<span class="ar ar-comp">Competitor</span>';
+    const pi = P(`Add "${a.t}" as negative keyword. Campaign: ${a.camp}. ${a.cl} clicks, AED ${a.cost.toFixed(2)} wasted, 0 conversions. Term contains ${a.type==='llc' ? 'competitor LLC brand' : 'competitor name'}. Add as broad match negative at campaign level.`);
+    return `<tr class="al-row">
+      <td>${code(a.t)}</td>
+      <td style="font-size:11px">${a.camp}</td>
+      <td>${a.cl}</td>
+      <td><span class="aed">AED</span><span style="color:var(--red);font-weight:700"> ${a.cost.toFixed(2)}</span></td>
+      <td class="z">0</td>
+      <td>${typeBadge}</td>
+      <td><button class="btn-c btn-sm" onclick="copyPrompt(${pi},this)">Add Negative</button></td>
+    </tr>`;
+  }).join('');
+  const allPi = P(`Create shared negative keyword list "Competitor & Brand Exclusions" with: llc, modbox, sea box, seabox, pioneer, portakabin, porta kabin, algeco, containex. Attach to: Container Conversion - UAE, Container Manufacturing - UAE, Container Office - UAE - SKAG, Purchase Cargo Container - UAE. AED ${total.toFixed(0)} wasted this period on these terms.`);
+  document.getElementById('section-negs').innerHTML = `
+    <div class="sec-title"><h2>Negative Keyword Alerts</h2><span class="badge br">${d.negAlerts.length} terms · AED ${fmt(total,0)} wasted</span></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Search Term</th><th>Campaign</th><th>Clicks</th><th>Spend</th><th>Conv.</th><th>Reason</th><th>Action</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div style="margin-top:10px">
+      <button class="btn-c" onclick="copyPrompt(${allPi},this)">Copy Full Negative List Prompt → Send to Claude</button>
+    </div>`;
+}
+
+function renderBestAds(){
+  const daysLeft = 10; // static for now
+  const cards = Object.values(ADS).map(camp=>{
+    const statusColor = camp.paused ? 'var(--red)' : 'var(--green)';
+    const statusLabel = camp.paused ? `<span class="badge br">Paused — no live ads</span>` : `<span class="badge bg">${camp.ads.length} ads running</span>`;
+
+    let adsHtml = '';
+    if(camp.paused){
+      adsHtml = `<div class="ad-row" style="border-color:var(--r3);background:rgba(239,68,68,.05)">
+        <div class="ad-label" style="color:var(--red);margin-bottom:6px">Campaign Paused — No Ads Running</div>
+        <div style="font-size:12px;color:var(--lg)">Create landing page at <code style="font-size:11px;background:var(--card);padding:1px 5px;border-radius:3px;color:var(--blue)">fabbox.ae/cargo-containers-uae/</code> first, then enable campaign with the suggested headlines below.</div>
+      </div>`;
+    } else {
+      adsHtml = camp.ads.map(ad=>{
+        const cls = ad.status==='strong' ? 'strong' : ad.status==='poor' ? 'poor' : '';
+        const hlHtml = ad.headlines.map(h=>`<span>${h.includes('⟵') ? h.replace('⟵ Pinned','')+'<span class="pin">PIN</span>' : h}</span>`).join(' · ');
+        return `<div class="ad-row ${cls}">
+          <div class="ad-row-head">
+            <span class="ad-label">${ad.label}</span>
+            <div class="ad-stats">
+              <span class="ad-stat">CTR <strong>${ad.ctr}%</strong></span>
+              <span class="ad-stat">Conv <strong>${ad.conv}</strong></span>
+              <span class="ad-stat">Conv Rate <strong>${ad.cr}%</strong></span>
+              <span class="ad-stat">Cost/Conv <strong>AED ${ad.cpconv}</strong></span>
+            </div>
+          </div>
+          <div class="ad-hl">${hlHtml}</div>
+          <div class="ad-desc">${ad.desc}${ad.desc2 ? ' · '+ad.desc2 : ''}</div>
+        </div>`;
+      }).join('');
+    }
+
+    const sugHl = camp.suggest.headlines.map(s=>`<div class="suggest-item"><strong>${s.h}</strong>&nbsp;—&nbsp;${s.note}</div>`).join('');
+    const sugDs = camp.suggest.descs.map(s=>`<div class="suggest-item"><strong>Desc:</strong> ${s}</div>`).join('');
+
+    return `<div class="ad-card">
+      <div class="ad-card-head">
+        <span class="ad-card-name">${camp.name}</span>
+        ${statusLabel}
+      </div>
+      <div class="ad-card-body">
+        ${adsHtml}
+        <div class="suggest-box">
+          <div class="suggest-lbl">Suggested Headlines &amp; Descriptions to Test</div>
+          ${sugHl}
+          ${sugDs}
+          <div style="margin-top:10px">
+            <button class="btn-c btn-sm" onclick="copyPrompt(${camp.suggest.prompt},this)">Generate New Ad Copy → Claude</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('section-ads').innerHTML = `
+    <div class="sec-title"><h2>Best Ads Suggestions</h2><span class="badge bb">10-day review cycle</span></div>
+    <div class="ads-header-bar">
+      <div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:3px">Ad Performance Review</div>
+        <div style="font-size:12px;color:var(--lg)">Based on last 30 days RSA data. Strong = CTR &gt;6% · Good = CTR 4–6% · Poor = CTR &lt;4%</div>
+      </div>
+      <div style="text-align:right">
+        <div class="ads-next"><span>Last reviewed:</span> ${ADS_LAST}</div>
+        <div class="ads-next"><span>Next review:</span> ${ADS_NEXT}</div>
+      </div>
+    </div>
+    <div class="ad-camp-grid">${cards}</div>`;
+}
+
+function renderStrategy(d){
+  const STRATS = {
+    conv:{
+      roas: d.campaigns.find(c=>c.id==='conv')?.roas,
+      actions:[
+        {p:'high', a:'Increase budget: AED 40 → AED 70/day', r:'ROAS 10.9× — best performer. More budget = more leads at same efficiency.'},
+        {p:'high', a:'Add LLC + Sea Box as global negatives', r:`AED ${d.negAlerts.filter(a=>a.camp==='Container Conversion').reduce((s,a)=>s+a.cost,0).toFixed(0)} wasted on competitor terms this period.`},
+        {p:'med',  a:'Add "container modification" as a SKAG ad group', r:'28 clicks, 4 conv at AED 31.93/conv — strong intent not yet in SKAG structure.'},
+      ]
+    },
+    mfg:{
+      roas: d.campaigns.find(c=>c.id==='mfg')?.roas,
+      actions:[
+        {p:'high', a:'Add Modbox as negative keyword immediately', r:`AED ${d.negAlerts.filter(a=>a.camp==='Container Manufacturing').reduce((s,a)=>s+a.cost,0).toFixed(0)} wasted on competitor. Highest single waste in account.`},
+        {p:'high', a:'Review high CPC (AED 4.95 avg)', r:'Highest CPC in account. Review bid caps — consider lowering max CPC for broad match terms.'},
+        {p:'med',  a:'Pause "container fabrication" keyword', r:'1 conv at AED 132 — move to separate low-bid group or add as negative.'},
+      ]
+    },
+    office:{
+      roas: d.campaigns.find(c=>c.id==='office')?.roas,
+      actions:[
+        {p:'high', a:'Increase budget: AED 35 → AED 60/day', r:'ROAS 10.1× — second best. Budget-limited. More spend = more leads.'},
+        {p:'high', a:'Landing page: add "office cabin" section', r:'22 clicks (30d) on "office cabin uae" with 0 conv. Content gap = wasted budget.'},
+        {p:'high', a:'Add LLC + Modbox as negatives', r:`AED ${d.negAlerts.filter(a=>a.camp==='Container Office SKAG').reduce((s,a)=>s+a.cost,0).toFixed(0)} wasted on 2 alert terms this period.`},
+      ]
+    },
+    cargo:{
+      roas: null,
+      paused: true,
+      actions:[
+        {p:'high', a:'Create landing page BEFORE enabling', r:'fabbox.ae has no cargo container page. Low QS and 0 conversions guaranteed without it.'},
+        {p:'high', a:'Target URL: fabbox.ae/cargo-containers-uae/', r:'H1: Buy Cargo Containers UAE · Size guide · Gallery · Price anchor · Quote form'},
+        {p:'med',  a:'Enable at AED 30/day once page is live', r:'Est. 3–5 leads/month at proven AED 45–60/conv rate.'},
+      ]
+    }
+  };
+  const cards = d.campaigns.map(c=>{
+    const s = STRATS[c.id];
+    if(!s) return '';
+    const roas = s.roas;
+    const paused = c.status==='PAUSED';
+    const rb = paused ? `<span class="badge br">Paused</span>` : roas >= 8 ? `<span class="badge bg">ROAS ${roas}×</span>` : roas >= 5 ? `<span class="badge ba">ROAS ${roas}×</span>` : roas ? `<span class="badge br">ROAS ${roas}×</span>` : `<span class="badge bx">No data</span>`;
+    const border = paused || (roas && roas < 5) ? ' style="border-color:var(--r3)"' : '';
+    const acts = s.actions.map(a=>`<div class="sa"><div class="dot d${a.p[0]}"></div><div class="sa-text"><strong>${a.a}</strong>${a.r}</div></div>`).join('');
+    return `<div class="sc"${border}><div class="sc-head"><span class="sc-name">${c.name}</span>${rb}</div><div class="sc-body">${acts}</div></div>`;
+  }).join('');
+  document.getElementById('section-strat').innerHTML = `
+    <div class="sec-title"><h2>Optimization Strategy</h2><span class="badge ba">Per-campaign actions</span></div>
+    <div class="strat-grid">${cards}</div>`;
+}
+
+function renderRecs(d){
+  const spend3 = d.campaigns.filter(c=>c.status==='ENABLED').reduce((s,c)=>s+c.spend,0);
+  const ratio = {'30d':1,'7d':7/30,'1d':1/30}[currentRange];
+  const waste = d.negAlerts.reduce((s,a)=>s+a.cost,0);
+
+  const recs = [
+    {
+      cls:'ro', title:'Enable Purchase Cargo Container — build landing page first',
+      desc:'High-intent buying keywords unanswered. Create fabbox.ae/cargo-containers-uae/ then enable at AED 30/day. Est. 3–5 leads/month.',
+      amount: Math.round(1500*ratio), type:'Opportunity',bc:'bg', camp:'Purchase Cargo Container',
+      pi: P('FABBOX. Enable Purchase Cargo Container - UAE campaign. First create landing page at fabbox.ae/cargo-containers-uae/ with H1: Buy Cargo Containers UAE, 20ft/40ft size guide, new vs used comparison, 6 cargo images, price indication from AED 5,500, and quote form with gclid field. Then enable campaign at AED 30/day Maximize Conversions.')
+    },
+    {
+      cls:'ro', title:`Increase budgets on 2 top performers (Conv 10.9× · Office 10.1×)`,
+      desc:`Container Conversion and Container Office SKAG are both budget-limited. Increasing to AED 70 and AED 60/day respectively adds ~10 conversions/month.`,
+      amount: Math.round(5000*ratio), type:'Opportunity', bc:'bg', camp:'2 campaigns',
+      pi: P('FABBOX Google Ads. Increase budgets: Container Conversion - UAE from AED 40 to AED 70/day (ROAS 10.9x), Container Office - UAE - SKAG from AED 35 to AED 60/day (ROAS 10.1x). Both are Maximize Conversions. Provide API calls (CampaignBudgetService) or UI steps.')
+    },
+    {
+      cls:'rn2', title:'Add global negative keyword list: LLC + 4 competitor terms',
+      desc:`AED ${fmt(waste,0)} wasted on competitor/LLC searches. One shared negative list (modbox, sea box, llc, pioneer) blocks all wasted spend immediately.`,
+      amount: Math.round(waste), type:'Negatives', bc:'bo', camp:'All 4 campaigns',
+      pi: P('Create shared negative keyword list "Competitor & Brand Exclusions" for FABBOX Google Ads. Include: llc, modbox, sea box, seabox, pioneer, portakabin. Attach to: Container Conversion - UAE, Container Manufacturing - UAE, Container Office - UAE - SKAG, Purchase Cargo Container - UAE. Use SharedSetService + CampaignSharedSetService API or provide UI steps.')
+    },
+    {
+      cls:'rt', title:'Set up phone call conversion tracking',
+      desc:`Call tracking not configured. UAE B2B buyers call before enquiring. Without call data, Google smart bidding optimises blind — underbidding on high-intent queries.`,
+      amount: Math.round(spend3*0.08), type:'Tracking', bc:'bb', camp:'All campaigns',
+      pi: P('Set up phone call conversion tracking for FABBOX Google Ads (fabbox.ae, Next.js App Router). Number: +971504252764. Need: (1) call extension tracking, (2) website forwarding number, (3) gtag snippet for layout.tsx.')
+    },
+    {
+      cls:'rt', title:'Set up WhatsApp click tracking as a conversion',
+      desc:`WhatsApp is the primary first-contact method in UAE. Clicks to +971504252764 wa.me link are untracked — real conversions under-reported by 30–40%.`,
+      amount: Math.round(spend3*0.05), type:'Tracking', bc:'bb', camp:'All campaigns',
+      pi: P('Set up WhatsApp click-to-chat conversion tracking for FABBOX (fabbox.ae, Next.js). Number: +971504252764. Need: Google Ads conversion action (CONTACT category) + JavaScript click listener for wa.me links + gtag event call in layout.tsx.')
+    },
+  ].sort((a,b)=>b.amount-a.amount);
+
+  const cards = recs.map(r=>`
+    <div class="rc ${r.cls}">
+      <div>
+        <div class="rc-title">${r.title}</div>
+        <div class="rc-desc">${r.desc}</div>
+        <div class="rc-meta">
+          <div><div class="ra">AED ${fmt(r.amount)}</div><div class="ra-lbl">Est. value</div></div>
+          <span class="badge ${r.bc}">${r.type}</span>
+          <span class="badge bx">${r.camp}</span>
+        </div>
+      </div>
+      <button class="btn-c" onclick="copyPrompt(${r.pi},this)">Send to Claude ↗</button>
+    </div>`).join('');
+  document.getElementById('section-recs').innerHTML = `
+    <div class="sec-title"><h2>Top Recommendations</h2><span class="badge bg">Ranked by recoverable AED</span></div>
+    <div class="rec-list">${cards}</div>`;
+}
+
+function renderTracking(){
+  const ti = P('Set up phone call conversion tracking for FABBOX Google Ads (fabbox.ae, Next.js App Router). Number: +971504252764. Steps: (1) call extension tracking, (2) website forwarding number via Google Ads, (3) gtag snippet for layout.tsx.');
+  const wi = P('Set up WhatsApp click-to-chat conversion tracking for FABBOX (fabbox.ae, Next.js). Number: +971504252764. Need: Google Ads conversion action (CONTACT), JavaScript click listener for wa.me links, gtag event call.');
+  document.getElementById('section-track').innerHTML = `
+    <div class="sec-title"><h2>Google Tracking Status</h2><span class="badge br">2 of 3 methods missing</span></div>
+    <div class="track-grid">
+      <div class="tk on">
+        <div class="tk-icon">📋</div>
+        <div class="tk-name">Form Submission</div>
+        <div class="tk-desc">Contact form submissions tracked as conversions. "Contact Form Submission" action is active.</div>
+        <div class="tk-status">✓ Active — enabled</div>
+        <div class="tk-action">Conversion action: <code style="font-size:10.5px;background:var(--card);padding:1px 5px;border-radius:3px;color:var(--blue)">Contact Form Submission</code></div>
+      </div>
+      <div class="tk off">
+        <div class="tk-icon">📞</div>
+        <div class="tk-name">Phone Call Tracking</div>
+        <div class="tk-desc">Calls to +971 50 425 2764 are NOT tracked. UAE B2B buyers call before enquiring — major data gap for smart bidding.</div>
+        <div class="tk-status">✗ Missing — not set up</div>
+        <div class="tk-action" style="margin-top:10px"><button class="btn-c btn-sm" onclick="copyPrompt(${ti},this)">Set Up Call Tracking → Claude</button></div>
+      </div>
+      <div class="tk off">
+        <div class="tk-icon">💬</div>
+        <div class="tk-name">WhatsApp Tracking</div>
+        <div class="tk-desc">WhatsApp button clicks on fabbox.ae are NOT tracked. In the UAE, WhatsApp is often the first contact method.</div>
+        <div class="tk-status">✗ Missing — not set up</div>
+        <div class="tk-action" style="margin-top:10px"><button class="btn-c btn-sm" onclick="copyPrompt(${wi},this)">Set Up WhatsApp → Claude</button></div>
+      </div>
+    </div>`;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   CONTROLLER
+══════════════════════════════════════════════════════════════ */
+let currentRange = '30d';
+
+function renderAll(d){
+  renderKPIs(d);
+  renderCampaignTable(d);
+  renderSearchTerms(d);
+  renderNegAlerts(d);
+  renderStrategy(d);
+  renderRecs(d);
+}
+
+function setRange(range){
+  currentRange = range;
+  document.querySelectorAll('.rng-btn').forEach(b=>b.classList.toggle('active', b.dataset.r===range));
+  document.getElementById('period-label').textContent = DATA[range].label;
+  renderAll(DATA[range]);
+}
+
+function switchTab(id, btn){
+  const parent = btn.closest('.section');
+  parent.querySelectorAll('.ctab').forEach(t=>t.classList.remove('act'));
+  parent.querySelectorAll('.cpanel').forEach(p=>p.classList.remove('act'));
+  btn.classList.add('act');
+  const panel = parent.querySelector('#sp-'+id);
+  if(panel) panel.classList.add('act');
+}
+
+function copyPrompt(idx, btn){
+  const text = PROMPTS[idx];
+  navigator.clipboard.writeText(text).then(()=>flash(btn)).catch(()=>{
+    const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+    document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);flash(btn);
+  });
+}
+function flash(btn){
+  const o=btn.textContent;btn.textContent='✓ Copied!';btn.classList.add('cp');
+  showToast('Prompt copied — paste into Claude');
+  setTimeout(()=>{btn.textContent=o;btn.classList.remove('cp');},2500);
+}
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+document.querySelectorAll('.section-nav a').forEach(a=>a.addEventListener('click',e=>{
+  e.preventDefault();const el=document.querySelector(a.getAttribute('href'));
+  if(el) el.scrollIntoView({behavior:'smooth'});
+}));
+
+// Init
+renderAll(DATA['30d']);
+renderBestAds();
+renderTracking();
+</script>
+</body>
+</html>
